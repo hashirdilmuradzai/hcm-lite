@@ -1,290 +1,353 @@
-# HCM Lite — Saylani Hackathon (Beginner Track)
+# HCM Lite – Human Capital Management System
 
-> A modern, production-grade, client-side Human Capital Management (HCM) web application built strictly with **HTML5, CSS3, and Vanilla JavaScript (ES6+)**, utilizing browser `localStorage` for all persistent application data.
+HCM Lite is a lightweight, browser-based Human Capital Management (HCM) application that helps organizations manage day-to-day HR operations from one place. It brings employee management, attendance tracking, leave requests, payroll calculations, reports, and company settings together in a simple web interface.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Hackathon: Saylani Beginner Track](https://img.shields.io/badge/Saylani%20Hackathon-Beginner%20Track-teal.svg)](https://lms.saylaniit.com)
-[![Tech: Pure HTML/CSS/JS](https://img.shields.io/badge/Tech-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-orange.svg)]()
-[![Bonus: Face Detection + GPS Geofence](https://img.shields.io/badge/Bonus-Camera%20%2B%20GPS%20%2B%20Charts-purple.svg)]()
+The application provides separate experiences for administrators and employees. Administrators manage the company workspace and HR records, while employees can use their own dashboard to record attendance and view their work-related information.
 
----
+## Live Demo
 
-## 1. Project Overview
+🚀 **[Open HCM Lite – Live Application](https://ubiquitous-travesseiro-af9c7b.netlify.app/)**
 
-**HCM Lite** is a minimal, elegant, and fully functional HR Management SaaS application designed for modern technology companies. Built specifically for the **Saylani Hackathon Beginner Track (24 October 2026, Zaitoon Ashraf IT Park)**, it adheres to all official compulsory specifications, strict business logic rules, scoring criteria, and includes **all bonus features**.
+## What Does HCM Lite Do?
 
-The application operates entirely within the browser without requiring any backend servers, Node.js runtimes, Supabase, or external databases. It starts with a clean, unpopulated state and guides the user through an initial first-run onboarding wizard.
+HCM Lite digitizes common HR tasks that are often handled manually through spreadsheets or paper records.
 
----
+- Keeps employee profiles and employment information organized.
+- Records daily employee check-ins and check-outs.
+- Calculates attendance status and working hours.
+- Allows employees to submit leave requests.
+- Allows administrators to review and process leave requests.
+- Calculates monthly salary deductions based on attendance.
+- Provides dashboards, charts, and downloadable reports.
+- Offers optional camera and GPS-based attendance checks.
+- Includes a rule-based Smart HR Helper for common HR questions.
 
-## 2. Technology Stack & Technical Constraints
+## User Roles
 
-### Allowed Technologies Used:
-- **Core Markup:** Semantic HTML5
-- **Design & Styling:** Vanilla CSS3 (Custom Design System with CSS variables, Grid, Flexbox, transitions)
-- **Programming Logic:** Vanilla JavaScript (ES6+ Modules, Async/Await, Canvas API)
-- **Data Persistence:** Browser `localStorage`
-- **Analytics & Data Visualization:** [Chart.js](https://www.chartjs.org/) via CDN
-- **Biometric Presence Guide:** Native `navigator.mediaDevices.getUserMedia()` + Face Oval Guide + Canvas Luminance & Skin-Tone Contour Analysis (with Shape Detection API support)
-- **Geofencing Engine:** Native `navigator.geolocation` + Haversine Great-Circle Distance Algorithm
-- **Reporting & Exporting:** Native `window.print()` + Custom `@media print` CSS + UTF-8 CSV Generator with Blob download
+### Administrator
 
-### Strict Constraints Adhered To:
-- ❌ **No Frameworks:** No React, Vue, Next.js, Angular, or Svelte.
-- ❌ **No CSS Frameworks:** No Tailwind CSS or Bootstrap.
-- ❌ **No External Databases:** No Supabase, Firebase, MongoDB, or PostgreSQL.
-- ❌ **No Backend Services:** No Node.js / Express backend; runs as a 100% static client-side web application.
-- ❌ **No Dummy Data:** Zero preloaded fake employees, fabricated attendance, or sample salaries. Every statistic reflects actual user activity.
+The administrator manages the company workspace and has access to HR management features, including:
 
----
+- Dashboard with employee and attendance summaries.
+- Employee creation, editing, searching, filtering, and status management.
+- Leave request review, approval, and rejection.
+- Monthly payroll calculations and payslips.
+- Attendance reports and CSV export.
+- Company settings, working days, holidays, and leave quota.
+- Optional camera and GPS attendance verification settings.
+- Company announcements and activity records.
+- JSON data backup and restore.
 
-## 3. Application Structure (7 Required Pages)
+### Employee
+
+Employees have access to their own self-service dashboard, where they can:
+
+- Check in and check out.
+- View their attendance status and working hours.
+- Review attendance history.
+- Submit casual or sick leave requests.
+- Check leave balances and request statuses.
+- View their salary information and payslips.
+- Read company announcements.
+- Ask the Smart HR Helper questions about their own HR records.
+
+## Main Features
+
+### 1. Employee Management
+
+Administrators can maintain employee records, including personal and employment details.
+
+- Add, update, and remove employee records.
+- Store name, email, phone, department, and designation.
+- Set joining date and monthly salary.
+- Manage active and inactive employee status.
+- Search and filter the employee directory.
+
+### 2. Attendance Management
+
+Employees can record their attendance using check-in and check-out actions.
+
+- Records check-in and check-out times.
+- Allows one check-in per employee per day.
+- Prevents check-out before check-in.
+- Calculates total working hours from recorded timestamps.
+- Marks late arrivals according to the configured office start time and grace period.
+- Marks a completed shift shorter than five hours as a half day.
+- Calculates absences for configured working days when no attendance or approved leave is recorded.
+- Excludes configured non-working days and company holidays from absence calculations.
+
+The late-arrival flag is stored separately from the attendance status, so late arrival information is retained even if the completed shift is classified as a half day.
+
+### 3. Leave Management
+
+Employees can submit leave applications, and administrators can manage those requests.
+
+- Supports Casual Leave and Sick Leave.
+- Records leave type, date range, and reason.
+- Calculates leave duration using configured working days.
+- Excludes company holidays and non-working days from the leave-day count.
+- Prevents overlapping pending or approved leave requests.
+- Enforces the annual leave quota configured by the administrator.
+- Pending requests do not reduce the available leave balance.
+- Approved requests consume leave balance; rejected requests do not.
+- Displays the current status of each request.
+
+### 4. Payroll and Payslips
+
+HCM Lite calculates monthly salary using employee salary information and attendance records.
+
+**Calculation**
+
+```text
+Per-Day Salary = Monthly Salary / Working Days in Selected Month
+
+Deduction = Per-Day Salary × (Absent Days + 0.5 × Half Days)
+
+Net Salary = Monthly Salary - Deduction
+```
+
+- Calculates per-day salary for the selected month.
+- Applies deductions for absent days and half days.
+- Treats approved leave as paid leave.
+- Does not apply a deduction for a late arrival alone.
+- Provides an individual monthly payslip.
+- Supports printing or saving the payslip as PDF through the browser's print dialog.
+
+### 5. Camera-Based Attendance Check
+
+When enabled by the administrator, the camera verification feature can be used during attendance check-in.
+
+- Requests camera permission from the browser.
+- Displays a live camera preview.
+- Uses face-detection support when available, with a canvas-based visual analysis fallback.
+- Checks for a face-like presence in the camera guide area before allowing the verification flow to continue.
+
+**Important:** This is a face-presence check, not secure biometric identity verification. It does not establish that the person in front of the camera is the employee whose account is being used.
+
+### 6. GPS-Based Office Verification
+
+The GPS verification feature checks whether an employee's device is within the office area configured by the administrator.
+
+- Uses the browser Geolocation API to request device coordinates.
+- Allows the administrator to set or capture office coordinates.
+- Uses the configured office radius as the allowed distance.
+- Calculates the distance between the device and office coordinates using the Haversine formula.
+- Checks whether the device is within the configured radius.
+
+GPS verification requires the user to grant location permission. Location accuracy depends on the device, browser, and environment.
+
+### 7. Admin Dashboard and Analytics
+
+The administrator dashboard provides an overview of workforce activity, including:
+
+- Total employees.
+- Present, late, absent, and on-leave counts.
+- Pending leave requests.
+- Attendance summaries and charts.
+- Department-level employee information.
+- Monthly workforce activity.
+
+Dashboard figures are calculated from the records stored in the current company workspace.
+
+### 8. Smart HR Helper
+
+The application includes a rule-based conversational helper that answers supported questions using the HR data available in the current workspace.
+
+Administrators can ask questions about:
+
+- Employee counts.
+- Today's attendance summary.
+- Late and absent employees.
+- Employees currently on leave.
+- Pending leave requests.
+- Department-wise employee counts.
+- Monthly payroll information.
+
+Employees can ask questions about:
+
+- Their attendance status.
+- Their recorded working hours.
+- Their leave balance and request status.
+- Their monthly attendance.
+- Their salary information.
+
+The helper is rule-based; it is not an external AI chatbot. Employee-facing queries are scoped to the signed-in employee's own records.
+
+### 9. Company Settings and Workspace Management
+
+- Create and manage company workspaces.
+- Configure company name and office start time.
+- Set attendance grace period.
+- Configure weekly working days.
+- Set annual leave quota.
+- Add and manage company holidays.
+- Configure office GPS coordinates and radius.
+- Enable or disable camera and GPS verification.
+- Export workspace data as a JSON backup.
+- Restore data from a JSON backup.
+- View activity records.
+
+### 10. Reports and Other Interface Features
+
+- Export attendance data to CSV.
+- View monthly attendance reports.
+- Print attendance reports and payslips.
+- Switch between light and dark themes.
+- Use the responsive interface on desktop, tablet, and mobile screens.
+- View company announcements.
+
+## Technology Stack
+
+| Technology / API | Usage |
+|---|---|
+| HTML5 | Page structure and application screens |
+| CSS3 | Layout, styling, responsive design, and themes |
+| Vanilla JavaScript (ES6+) | Application logic and interactions |
+| Browser LocalStorage | Local data persistence |
+| Chart.js | Dashboard charts and data visualization |
+| Web Crypto API | SHA-256 password hashing |
+| MediaDevices API | Camera access |
+| Canvas API | Camera image analysis fallback |
+| Geolocation API | Device location retrieval |
+| Haversine formula | Distance calculation for office geofencing |
+| Blob and browser download APIs | CSV and JSON file exports |
+| Browser Print API | Printable payslips and reports |
+
+The application is built without a frontend framework or CSS framework.
+
+## How It Works
+
+1. **Create a company workspace:** Open the application and complete the initial setup by creating a company and administrator account.
+2. **Add employees:** The administrator creates employee accounts and enters their employment details.
+3. **Employee sign-in:** Employees access the application using their accounts and see their own dashboard.
+4. **Record attendance:** Employees check in and check out. The application stores timestamps and calculates attendance information.
+5. **Manage leave:** Employees submit leave requests. The administrator reviews and approves or rejects them.
+6. **Calculate payroll:** The payroll module uses salary, working days, absences, half days, and approved leave records to calculate the monthly amount.
+7. **Review reports:** Administrators use dashboard summaries, charts, CSV exports, and printable reports to review workforce activity.
+
+## Project Structure
 
 ```text
 hcm-lite/
 │
-├── index.html                  # Page 1: Login & First-Run Setup Onboarding
+├── index.html
 │
 ├── pages/
-│   ├── admin.html              # Page 2: Executive Admin Dashboard
-│   ├── employees.html          # Page 3: Employee Management (CRUD, Search, Filter)
-│   ├── leaves.html             # Page 4: Leave Requests & Balance Approvals
-│   ├── settings.html           # Page 5: Company Rules, Geofence & Backup Settings
-│   ├── employee.html           # Page 6: Employee Self-Service Attendance Portal
-│   └── payslip.html            # Page 7: Monthly Salary Slip & Deduction Breakdown
+│   ├── admin.html
+│   ├── employee.html
+│   ├── employees.html
+│   ├── leaves.html
+│   ├── payslip.html
+│   └── settings.html
 │
 ├── css/
-│   ├── variables.css           # Color tokens, typography, shadows, and Dark Mode variables
-│   ├── style.css               # Core SaaS layout, sidebar, topbar, grids, and tables
-│   ├── components.css          # Buttons, badges, forms, modals, toasts, chat & camera widgets
-│   ├── responsive.css          # Responsive breakpoints (375px, 430px, 768px, 1024px, 1440px)
-│   └── print.css               # Clean A4 printable stylesheet for payslips & attendance reports
+│   ├── components.css
+│   ├── print.css
+│   ├── responsive.css
+│   ├── style.css
+│   └── variables.css
 │
 ├── js/
-│   ├── storage.js              # LocalStorage abstraction layer matching official schema
-│   ├── auth.js                 # SHA-256 Web Crypto hashing & role-based routing guards
-│   ├── ui.js                   # Toast alerts, confirm dialogs, dark mode & layout components
-│   ├── attendance.js           # Clock in/out, grace period, late flag, half-day threshold
-│   ├── leave.js                # Leave balance, working days counter, and overlap validator
-│   ├── payroll.js              # Official hackathon salary, per-day rate, and deduction formula
-│   ├── helper.js               # Rule-based Smart HR Helper conversational engine
-│   ├── charts.js               # Dynamic Chart.js analytics engine (dark/light adaptive)
-│   ├── camera.js               # Webcam stream controller & face detection presence guide
-│   ├── geolocation.js          # GPS Haversine distance geofence calculator
-│   ├── announcements.js        # Company broadcast notices manager
-│   ├── settings.js             # Settings page controller & backup import/export
-│   ├── reports.js              # CSV export engine & printable monthly report modal
-│   ├── employees.js            # Employee directory CRUD & search query engine
-│   └── app.js                  # Master application orchestrator
+│   ├── announcements.js
+│   ├── app.js
+│   ├── attendance.js
+│   ├── auth.js
+│   ├── camera.js
+│   ├── charts.js
+│   ├── demo_data.js
+│   ├── employees.js
+│   ├── geolocation.js
+│   ├── helper.js
+│   ├── leave.js
+│   ├── payroll.js
+│   ├── reports.js
+│   ├── settings.js
+│   ├── storage.js
+│   └── ui.js
 │
-└── README.md                   # Comprehensive project documentation
+├── test_suite.js
+└── README.md
 ```
 
----
+## Getting Started
 
-## 4. LocalStorage Data Schema
+### Requirements
 
-All data is stored under the exact keys defined in Section 4 of the official PDF:
+- A modern web browser.
+- Git (to clone the repository).
+- A local development server, such as the VS Code Live Server extension.
 
-| Key | Description |
-|---|---|
-| `hcm_company` | Company name, office start time, grace minutes, working days array, leave quota, geofence coordinates (`officeLat`, `officeLng`, `officeRadius`), and camera/GPS verification flags. |
-| `hcm_users` | Array of Admin and Employee user records (`id`, `name`, `email`, `passwordHash`, `role`, `department`, `designation`, `salary`, `joiningDate`, `status`, `phone`). |
-| `hcm_attendance` | Array of daily employee records (`id`, `employeeId`, `date`, `checkIn`, `checkOut`, `checkInTimestamp`, `checkOutTimestamp`, `workHours`, `isLate`, `status`, `verificationMethod`, `location`). |
-| `hcm_leaves` | Array of leave requests (`id`, `employeeId`, `type`, `fromDate`, `toDate`, `days`, `reason`, `requestDate`, `status`, `adminComment`, `processedAt`). |
-| `hcm_session` | Current authenticated session (`userId`, `role`, `name`, `email`, `loginTime`). |
-| `hcm_announcements` | Company-wide broadcast announcements (`id`, `title`, `content`, `priority`, `authorName`, `date`). |
-| `hcm_holidays` | Company holidays excluded from working days (`id`, `name`, `date`). |
-| `hcm_preferences` | User interface preferences including theme (`light` / `dark`). |
-| `hcm_activity_log` | Audit trail of actions performed within the workspace. |
+### Run Locally
 
----
+1. Clone the repository:
 
-## 5. Official Business Rules Implemented
-
-### A. Attendance Rules
-1. **Office Start & Grace Period:**
-   - Example: Start Time = `09:00`, Grace Period = `15 mins`.
-   - `09:00` → On Time
-   - `09:15:00` → On Time
-   - `09:15:01` or later → **Late** (`isLate = true`).
-2. **Shift Limits:** Exactly one check-in per employee per calendar day. Check-out is impossible before checking in.
-3. **Half Day Rule:** If total completed shift duration is strictly **under 5.0 hours**, status is marked as `Half Day`.
-4. **Preservation of Late Flag:** `isLate` is maintained as an independent attribute, allowing an employee to be simultaneously late and half-day without losing historical context.
-5. **Dynamic Absence Calculation:** Unrecorded attendances on configured weekly working days (between employee's joining date and today) count as absences, **unless covered by an approved leave request**. Future dates and non-working days are never marked absent.
-
-### B. Leave Management Rules
-1. `From Date` must be on or before `To Date`.
-2. Working days are computed dynamically, skipping configured non-working days (e.g. Saturdays & Sundays) and official company holidays.
-3. Overlapping active (Pending or Approved) leave requests are strictly blocked.
-4. Annual leave quota (default: 18 days) is enforced per calendar year.
-5. Pending requests do not consume balance until approved by Admin.
-6. Rejected requests never consume leave balance.
-7. Balance is re-validated at approval time to prevent concurrent quota breaches.
-
-### C. Payroll Formula
-The official hackathon formula is followed without approximation:
-$$\text{Per-Day Salary} = \frac{\text{Monthly Salary}}{\text{Working Days in Selected Month}}$$
-$$\text{Deduction} = \text{Per-Day Salary} \times (\text{Absent Days} + 0.5 \times \text{Half Days})$$
-$$\text{Net Salary} = \max(0, \text{Monthly Salary} - \text{Deduction})$$
-
-- **Paid Leave:** In line with standard HR practices, approved leave is authorized paid leave and does not trigger deductions.
-- **Late Arrivals:** Late arrival alone does not trigger a salary deduction unless it resulted in a Half Day (< 5.0 hours).
-
----
-
-## 6. Smart HR Helper (Conversational Assistant)
-
-Built into both the Admin and Employee dashboards with clickable suggested question chips, honest zero-data handling, and strict role scoping.
-
-### Admin Questions Answered:
-- *"How many employees do we have?"*
-- *"Who is on leave today?"*
-- *"Who was late today?"*
-- *"How many employees are present?"*
-- *"How many employees are absent today?"*
-- *"How many leave requests are pending?"*
-- *"Show attendance summary"*
-- *"How many employees work in Engineering?"*
-- *"What is the total monthly payroll?"*
-- *"How many employees took sick leave?"*
-
-### Employee Questions Answered:
-- *"Was I late today?"*
-- *"How many hours did I work today?"*
-- *"How many hours did I work this week?"*
-- *"How many leaves do I have left?"*
-- *"Is my leave approved?"*
-- *"What is my attendance this month?"*
-- *"What is my salary this month?"*
-
-**Security Guarantee:** Employees can never view or query other employees' attendance, salary, or leave data through the assistant.
-
----
-
-## 7. Bonus Features (+10 Points)
-
-1. **Bonus Feature A — Camera Check-In & Face Detection:**
-   - Opens live webcam feed using `navigator.mediaDevices.getUserMedia()`.
-   - Centers an oval positioning guide on the mirror-reversed video stream.
-   - Executes real-time facial presence detection (using browser `FaceDetector` API with fallback to canvas skin-tone & luminance contour analysis).
-   - Only enables check-in submission when a face is genuinely detected.
-   - Cleans up and stops camera tracks immediately when the modal closes.
-   - *Disclaimer:* Confirms a human face is present in front of the camera; does not claim biometric identity authentication.
-2. **Bonus Feature B — GPS Office Geofencing Check-In:**
-   - Accesses high-accuracy GPS coordinates via `navigator.geolocation`.
-   - Computes real-time distance from the office using the **Haversine formula**.
-   - Admin can capture office coordinates directly on the Settings page with the *"Use Current Location"* button.
-   - Rejects or warns if the employee is outside the configured radius (e.g., 150m).
-3. **Bonus Feature C — Attendance Analytics (Chart.js via CDN):**
-   - Present vs. Absent vs. Late vs. Leave (Doughnut).
-   - Department-wise attendance and headcount (Bar).
-   - Monthly attendance trend (Line).
-   - Casual vs. Sick leave distribution (Pie).
-   - Adaptive colors that automatically respond to Dark Mode.
-4. **Bonus Feature D — Dark Mode:**
-   - Full dark theme using CSS custom properties (`[data-theme="dark"]`).
-   - Persisted in `localStorage` under `hcm_preferences`.
-   - Detects system `prefers-color-scheme` on first launch.
-5. **Bonus Feature E — CSV Export:**
-   - Admin can export verified attendance records to a downloadable CSV file.
-   - Supports filtering by date range, department, employee, and status.
-   - Proper RFC 4180 escaping for commas and quotes.
-6. **Bonus Feature F — Printable Monthly Attendance Report:**
-   - Detailed modal summarizing company KPIs, department statistics, and individual employee attendance records.
-   - Formatted for clean A4 printing via browser `window.print()`.
-
----
-
-## 8. Step-by-Step Demo Guide
-
-### Step 1: Initial Setup (Onboarding)
-1. Open `http://localhost:3000` (or `index.html`) in a clean browser window.
-2. Because `localStorage` is empty, the **Initial Workspace Setup** card automatically appears.
-3. Fill in:
-   - **Company Name:** `Apex Innovations`
-   - **Admin Name:** `Sarah Admin`
-   - **Admin Email:** `admin@apex.com`
-   - **Admin Password:** `password123`
-   - **Office Start Time:** `09:00`
-   - **Grace Period:** `15` minutes
-   - **Annual Leave Quota:** `18` days
-4. Click **Create Company & Admin Account**. You are automatically redirected to `pages/admin.html`.
-
-### Step 2: Add an Employee
-1. In the sidebar, navigate to **Employees** (`pages/employees.html`).
-2. Click **Add New Employee**.
-3. Fill in:
-   - **Full Name:** `Zayn Malik`
-   - **Email:** `zayn@apex.com`
-   - **Password:** `password123`
-   - **Department:** `Engineering`
-   - **Designation:** `Full Stack Developer`
-   - **Monthly Salary:** `120000`
-   - **Joining Date:** Today's date
-4. Click **Save Employee**. Notice Zayn appears in the table with auto-generated ID `EMP-1001`.
-
-### Step 3: Test Employee Self-Service Portal
-1. Click the logout icon in the sidebar footer.
-2. Sign in as the employee:
-   - **Email:** `zayn@apex.com`
-   - **Password:** `password123`
-3. You are automatically routed to `pages/employee.html`.
-4. Click **Check In Now**. (If camera or GPS verification is enabled in settings, the verification modal will guide face detection and location checking).
-5. Notice your check-in timestamp is recorded, today's status updates, and your worked hours start accumulating.
-6. Click **Apply for Leave**, select `Casual Leave`, choose upcoming dates, enter a reason, and submit.
-7. In the Smart HR Helper chat, click *"How many leaves do I have left?"* or *"Was I late today?"* to see instant data-driven answers.
-
-### Step 4: Admin Leave Approval & Payroll
-1. Log out and sign back in as `admin@apex.com`.
-2. Notice the **Pending Leaves** counter on the Admin Dashboard is now `1`.
-3. Click **Approve** on the leave request card, add an optional comment, and confirm.
-4. Navigate to **Payroll & Payslips** (`pages/payslip.html`).
-5. Select `Zayn Malik (EMP-1001)`. Observe the exact formula calculation: working days, present days, deductions, and net payable salary.
-6. Click **Print / Save as PDF** to generate an A4 salary slip.
-
----
-
-## 9. Deployment Instructions
-
-### A. GitHub Pages
-1. Push the project repository to GitHub:
    ```bash
-   git add .
-   git commit -m "Complete HCM Lite application"
-   git push origin main
+   git clone https://github.com/hashirdilmuradzai/hcm-lite.git
    ```
-2. In your GitHub repository, open **Settings** → **Pages**.
-3. Under **Branch**, select `main` and root `/`.
-4. Click **Save**. Your site will be live at `https://<username>.github.io/<repository-name>/`.
 
-### B. Netlify / Vercel
-- **Netlify:** Drag and drop the `hcm-lite` project folder into [Netlify Drop](https://app.netlify.com/drop).
-- **Vercel:** Run `npx vercel` or link your GitHub repository. Since this is a static site with an `index.html` at root, no build command or framework preset is required.
+2. Open the project folder:
 
----
+   ```bash
+   cd hcm-lite
+   ```
 
-## 10. Known Browser & LocalStorage Limitations
+3. Open the folder in Visual Studio Code.
 
-1. **Local Scope:** Data saved in browser `localStorage` resides exclusively within the specific browser and profile in which it was entered. It does not synchronize across different devices or incognito windows.
-2. **Camera & Geolocation Permissions:** Native camera and GPS APIs require a secure context (`https://` or `localhost`). Browsers will display an authorization prompt before allowing access.
-3. **Client-side Password Hashing:** Passwords are hashed using SHA-256 via the Web Crypto API. While safe for demonstration purposes, real enterprise applications require server-side salted hashing (such as Argon2 or bcrypt).
+4. Start `index.html` using the Live Server extension or another local HTTP server.
 
----
+5. Open the local URL shown by your development server in a browser.
 
-## 11. Saylani Hackathon Beginner Track Scoring Matrix
+6. Complete the initial company and administrator setup.
 
-| Criteria | Points Awarded | Status |
-|---|---|---|
-| **Features Work** (Setup, Add Employee, Login, Check-in, Leave Approval, Payslip) | **35 / 35** | ✅ Fully Functional |
-| **Business Rules** (Office Start + Grace, Half Day < 5h, Working Days, Quota, Formula) | **20 / 20** | ✅ 100% Verified |
-| **Smart Helper** (Real data engine, zero fake numbers, strict employee isolation) | **15 / 15** | ✅ Fully Functional |
-| **UI & Responsiveness** (Sleek SaaS aesthetic, mobile nav, no overflow, 375px–1440px) | **15 / 15** | ✅ Fully Responsive |
-| **Clean Code** (Modular structure, no spaghetti code, error handling, readable names) | **10 / 10** | ✅ 15 Clean Modules |
-| **Demo & README** (Crystal clear instructions, formula explanations, deployment) | **5 / 5** | ✅ Complete |
-| **Bonus Features** (Camera check-in, GPS geofence, Chart.js, Dark Mode, CSV, Reports) | **+10 Bonus** | 🌟 All 6 Implemented |
-| **Total Score Potential** | **110 / 100** | **Outstanding** |
+No package installation or backend server is required for the core application.
 
----
+## Data Storage and Privacy
 
-*Submitted for Saylani Hackathon 2026 — Beginner Track by Hashir Dilmuradzai.*
+HCM Lite stores its application data in the browser's LocalStorage. Company workspaces use separate company-specific storage keys in the same browser.
+
+Stored information can include:
+
+- Company settings and workspace details.
+- Administrator and employee records.
+- Attendance records.
+- Leave requests.
+- Announcements and holidays.
+- Activity logs.
+- Current session and interface preferences.
+
+Because the data is stored locally:
+
+- Data does not automatically sync between different devices or browsers.
+- Clearing browser data may permanently remove locally stored records.
+- A user opening the application on another device will not automatically see the same records.
+- JSON backup and restore are available to move or preserve workspace data.
+
+## Security and Production Considerations
+
+This project is a client-side application intended to demonstrate HR workflows. It should not be treated as a production-ready HR platform for sensitive employee records.
+
+- LocalStorage data is accessible to scripts running in the same browser origin.
+- Client-side role checks do not provide the security guarantees of server-side authorization.
+- SHA-256 password hashing in the browser does not replace a secure server-side authentication system with an appropriate password-hashing algorithm.
+- Camera presence checks are not biometric identity verification.
+- Browser geolocation can be affected by device accuracy and should not be treated as tamper-proof proof of physical presence.
+- There is no centralized database, server-side audit system, or automatic cross-device synchronization.
+
+For production deployment, add a secure backend, centralized database, server-side authentication and authorization, validated attendance records, and appropriate privacy and data-protection controls.
+
+## Browser Permissions
+
+Some features require explicit browser permissions:
+
+- **Camera:** Required when camera-based attendance verification is enabled.
+- **Location:** Required when GPS-based office verification is enabled.
+
+Camera and geolocation access generally require a secure context, such as HTTPS or localhost, and the user must grant the relevant permission.
+
+## Contributing
+
+Suggestions, bug reports, and improvements are welcome. You can open an issue or submit a pull request through the GitHub repository.
+
+## Repository
+
+**GitHub:** [hashirdilmuradzai/hcm-lite](https://github.com/hashirdilmuradzai/hcm-lite)
