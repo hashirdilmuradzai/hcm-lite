@@ -3,9 +3,11 @@
    SaaS Dashboard Layout (Sidebar + Topbar + Content Area)
    ========================================================================== */
 
-@import url('./variables.css');
+@import url("./variables.css");
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -25,7 +27,9 @@ body {
   color: var(--color-text-main);
   background-color: var(--color-bg);
   min-height: 100vh;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
   overflow-x: hidden;
 }
 
@@ -39,7 +43,10 @@ a:hover {
   color: var(--color-primary-accent-hover);
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
 }
@@ -68,7 +75,10 @@ button, input, select, textarea {
   bottom: 0;
   left: 0;
   z-index: 40;
-  transition: transform var(--transition-normal), width var(--transition-normal), background-color var(--transition-normal);
+  transition:
+    transform var(--transition-normal),
+    width var(--transition-normal),
+    background-color var(--transition-normal);
 }
 
 .sidebar-header {
@@ -92,11 +102,11 @@ button, input, select, textarea {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #17233B 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #17233b 0%, #2563eb 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  color: #ffffff;
   box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);
   flex-shrink: 0;
 }
@@ -196,7 +206,7 @@ button, input, select, textarea {
   border-radius: var(--radius-full);
   font-weight: var(--font-weight-semibold);
   background-color: var(--color-primary-accent);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .sidebar-footer {
@@ -222,8 +232,8 @@ button, input, select, textarea {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, #2563EB, #1D4ED8);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
   display: flex;
@@ -420,7 +430,10 @@ button, input, select, textarea {
   flex-direction: column;
   gap: var(--space-3);
   box-shadow: var(--shadow-card);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .metric-card:hover {
@@ -455,12 +468,30 @@ button, input, select, textarea {
   height: 18px;
 }
 
-.metric-icon-blue { background-color: var(--color-info-bg); color: var(--color-info); }
-.metric-icon-green { background-color: var(--color-success-bg); color: var(--color-success); }
-.metric-icon-amber { background-color: var(--color-warning-bg); color: var(--color-warning); }
-.metric-icon-purple { background-color: var(--color-purple-bg); color: var(--color-purple); }
-.metric-icon-red { background-color: var(--color-error-bg); color: var(--color-error); }
-.metric-icon-dark { background-color: var(--color-surface-subtle); color: var(--color-text-main); }
+.metric-icon-blue {
+  background-color: var(--color-info-bg);
+  color: var(--color-info);
+}
+.metric-icon-green {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+.metric-icon-amber {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.metric-icon-purple {
+  background-color: var(--color-purple-bg);
+  color: var(--color-purple);
+}
+.metric-icon-red {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+.metric-icon-dark {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-main);
+}
 
 .metric-body {
   display: flex;
@@ -492,7 +523,9 @@ button, input, select, textarea {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+  transition:
+    background-color var(--transition-normal),
+    border-color var(--transition-normal);
 }
 
 .card-header {
@@ -706,7 +739,7 @@ button, input, select, textarea {
 }
 
 .activity-item:not(:last-child)::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 26px;
   left: 11px;
@@ -757,6 +790,10 @@ button, input, select, textarea {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }

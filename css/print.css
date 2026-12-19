@@ -20,7 +20,7 @@
   }
 
   body {
-    background-color: #FFFFFF !important;
+    background-color: #ffffff !important;
     color: #000000 !important;
     font-size: 11pt !important;
     line-height: 1.4 !important;
@@ -46,33 +46,33 @@
   }
 
   .card {
-    border: 1px solid #CCCCCC !important;
+    border: 1px solid #cccccc !important;
     box-shadow: none !important;
     break-inside: avoid;
     margin-bottom: 20px !important;
   }
 
   .card-header {
-    background-color: #F8F9FA !important;
-    border-bottom: 1px solid #CCCCCC !important;
+    background-color: #f8f9fa !important;
+    border-bottom: 1px solid #cccccc !important;
     padding: 10px 15px !important;
   }
 
   .table {
-    border: 1px solid #CCCCCC !important;
+    border: 1px solid #cccccc !important;
     font-size: 10pt !important;
     width: 100% !important;
   }
 
   .table th {
-    background-color: #F1F3F5 !important;
+    background-color: #f1f3f5 !important;
     color: #000000 !important;
     border-bottom: 1px solid #000000 !important;
     padding: 6px 10px !important;
   }
 
   .table td {
-    border-bottom: 1px solid #EEEEEE !important;
+    border-bottom: 1px solid #eeeeee !important;
     padding: 6px 10px !important;
   }
 
@@ -82,15 +82,15 @@
     max-width: 800px !important;
     margin: 0 auto !important;
     padding: 20px !important;
-    border: 2px solid #17233B !important;
+    border: 2px solid #17233b !important;
     border-radius: 4px !important;
-    background: #FFFFFF !important;
+    background: #ffffff !important;
   }
 
   .payslip-header-print {
     display: flex !important;
     justify-content: space-between !important;
-    border-bottom: 2px solid #17233B !important;
+    border-bottom: 2px solid #17233b !important;
     padding-bottom: 12px !important;
     margin-bottom: 16px !important;
   }

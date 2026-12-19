@@ -19,26 +19,32 @@ const AnnouncementManager = (() => {
           </div>
           <div class="empty-state-title" style="font-size: var(--font-size-sm);">No announcements yet</div>
           <div class="empty-state-description" style="font-size: var(--font-size-xs);">
-            ${isAdmin ? 'Keep your team updated by publishing company notices and news.' : 'Important company notices and updates will appear here.'}
+            ${isAdmin ? "Keep your team updated by publishing company notices and news." : "Important company notices and updates will appear here."}
           </div>
         </div>
       `;
       return;
     }
 
-    container.innerHTML = announcements.map(item => `
-      <div class="card" style="margin-bottom: var(--space-3); border-left: 3px solid ${item.priority === 'high' ? 'var(--color-error)' : 'var(--color-primary-accent)'};">
+    container.innerHTML = announcements
+      .map(
+        (item) => `
+      <div class="card" style="margin-bottom: var(--space-3); border-left: 3px solid ${item.priority === "high" ? "var(--color-error)" : "var(--color-primary-accent)"};">
         <div class="card-body" style="padding: var(--space-4);">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <strong style="font-size: var(--font-size-sm); color: var(--color-text-main);">${UI.escapeHTML(item.title)}</strong>
-              ${item.priority === 'high' ? `<span class="badge badge-error">Urgent</span>` : ''}
+              ${item.priority === "high" ? `<span class="badge badge-error">Urgent</span>` : ""}
             </div>
-            ${isAdmin ? `
+            ${
+              isAdmin
+                ? `
               <button class="btn-icon-subtle delete-announcement-btn" data-id="${item.id}" title="Delete announcement" style="padding: 2px;">
                 ${UI.ICONS.x}
               </button>
-            ` : ''}
+            `
+                : ""
+            }
           </div>
           <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 8px;">
             ${UI.escapeHTML(item.content)}
@@ -49,22 +55,24 @@ const AnnouncementManager = (() => {
           </div>
         </div>
       </div>
-    `).join('');
+    `,
+      )
+      .join("");
 
     if (isAdmin) {
-      container.querySelectorAll('.delete-announcement-btn').forEach(btn => {
+      container.querySelectorAll(".delete-announcement-btn").forEach((btn) => {
         btn.onclick = () => {
-          const id = btn.getAttribute('data-id');
+          const id = btn.getAttribute("data-id");
           UI.showConfirmModal({
-            title: 'Delete Announcement',
-            message: 'Are you sure you want to remove this announcement?',
-            confirmText: 'Delete',
+            title: "Delete Announcement",
+            message: "Are you sure you want to remove this announcement?",
+            confirmText: "Delete",
             isDestructive: true,
             onConfirm: () => {
               Storage.deleteAnnouncement(id);
               renderAnnouncementsList(containerId, true);
-              UI.showToast('Announcement deleted.', 'info');
-            }
+              UI.showToast("Announcement deleted.", "info");
+            },
           });
         };
       });
@@ -72,11 +80,11 @@ const AnnouncementManager = (() => {
   }
 
   function showCreateAnnouncementModal(onCreated = () => {}) {
-    let modal = document.getElementById('create-announcement-modal');
+    let modal = document.getElementById("create-announcement-modal");
     if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'create-announcement-modal';
-      modal.className = 'modal-backdrop';
+      modal = document.createElement("div");
+      modal.id = "create-announcement-modal";
+      modal.className = "modal-backdrop";
       modal.innerHTML = `
         <div class="modal-dialog">
           <div class="modal-header">
@@ -111,39 +119,46 @@ const AnnouncementManager = (() => {
       document.body.appendChild(modal);
     }
 
-    const closeBtn = modal.querySelector('#close-ann-modal');
-    const cancelBtn = modal.querySelector('#cancel-ann-btn');
-    const form = modal.querySelector('#create-ann-form');
+    const closeBtn = modal.querySelector("#close-ann-modal");
+    const cancelBtn = modal.querySelector("#cancel-ann-btn");
+    const form = modal.querySelector("#create-ann-form");
 
-    const closeModal = () => { modal.classList.remove('active'); form.reset(); };
+    const closeModal = () => {
+      modal.classList.remove("active");
+      form.reset();
+    };
     closeBtn.onclick = closeModal;
     cancelBtn.onclick = closeModal;
 
     form.onsubmit = (e) => {
       e.preventDefault();
       const session = Storage.getSession();
-      const title = document.getElementById('ann-title').value.trim();
-      const priority = document.getElementById('ann-priority').value;
-      const content = document.getElementById('ann-content').value.trim();
+      const title = document.getElementById("ann-title").value.trim();
+      const priority = document.getElementById("ann-priority").value;
+      const content = document.getElementById("ann-content").value.trim();
 
       Storage.saveAnnouncement({
         title,
         priority,
         content,
-        authorName: session ? session.name : 'Management'
+        authorName: session ? session.name : "Management",
       });
 
-      Storage.logActivity('New Announcement', `Published announcement: "${title}"`, 'admin');
-      UI.showToast('Announcement published successfully!', 'success');
+      Storage.logActivity(
+        "New Announcement",
+        `Published announcement: "${title}"`,
+        "admin",
+      );
+      UI.showToast("Announcement published successfully!", "success");
       closeModal();
       onCreated();
     };
 
-    modal.classList.add('active');
+    modal.classList.add("active");
   }
 
   return {
     renderAnnouncementsList,
-    showCreateAnnouncementModal
+    showCreateAnnouncementModal,
   };
 })();

@@ -15,9 +15,12 @@ const GeoLocationService = (() => {
     const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
     const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
 
-    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-              Math.cos(phi1) * Math.cos(phi2) *
-              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+    const a =
+      Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+      Math.cos(phi1) *
+        Math.cos(phi2) *
+        Math.sin(deltaLambda / 2) *
+        Math.sin(deltaLambda / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -26,14 +29,14 @@ const GeoLocationService = (() => {
 
   // Check if browser supports Geolocation
   function isGeoSupported() {
-    return 'geolocation' in navigator;
+    return "geolocation" in navigator;
   }
 
   // Get current device position
   function getCurrentPosition(options = {}) {
     return new Promise((resolve, reject) => {
       if (!isGeoSupported()) {
-        reject(new Error('Geolocation is not supported by this browser.'));
+        reject(new Error("Geolocation is not supported by this browser."));
         return;
       }
 
@@ -41,7 +44,7 @@ const GeoLocationService = (() => {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 0,
-        ...options
+        ...options,
       };
 
       navigator.geolocation.getCurrentPosition(
@@ -50,25 +53,26 @@ const GeoLocationService = (() => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
             accuracy: Math.round(position.coords.accuracy),
-            timestamp: position.timestamp
+            timestamp: position.timestamp,
           });
         },
         (error) => {
-          let message = 'Unable to retrieve location.';
+          let message = "Unable to retrieve location.";
           switch (error.code) {
             case error.PERMISSION_DENIED:
-              message = 'Location access was denied. Please allow location access in your browser settings to verify office check-in.';
+              message =
+                "Location access was denied. Please allow location access in your browser settings to verify office check-in.";
               break;
             case error.POSITION_UNAVAILABLE:
-              message = 'Location information is unavailable on your device.';
+              message = "Location information is unavailable on your device.";
               break;
             case error.TIMEOUT:
-              message = 'The location request timed out. Please try again.';
+              message = "The location request timed out. Please try again.";
               break;
           }
           reject(new Error(message));
         },
-        defaultOptions
+        defaultOptions,
       );
     });
   }
@@ -77,11 +81,13 @@ const GeoLocationService = (() => {
   async function verifyOfficeProximity() {
     const company = Storage.getCompany();
     if (!company) {
-      throw new Error('Company settings not found.');
+      throw new Error("Company settings not found.");
     }
 
     if (company.officeLat == null || company.officeLng == null) {
-      throw new Error('Office coordinates have not been configured by the Admin yet.');
+      throw new Error(
+        "Office coordinates have not been configured by the Admin yet.",
+      );
     }
 
     const officeRadius = parseInt(company.officeRadius, 10) || 150;
@@ -91,7 +97,7 @@ const GeoLocationService = (() => {
       currentPos.latitude,
       currentPos.longitude,
       parseFloat(company.officeLat),
-      parseFloat(company.officeLng)
+      parseFloat(company.officeLng),
     );
 
     const isInside = distance <= officeRadius;
@@ -104,7 +110,7 @@ const GeoLocationService = (() => {
       currentLatitude: currentPos.latitude,
       currentLongitude: currentPos.longitude,
       officeLatitude: parseFloat(company.officeLat),
-      officeLongitude: parseFloat(company.officeLng)
+      officeLongitude: parseFloat(company.officeLng),
     };
   }
 
@@ -112,6 +118,6 @@ const GeoLocationService = (() => {
     isGeoSupported,
     getCurrentPosition,
     calculateDistanceInMeters,
-    verifyOfficeProximity
+    verifyOfficeProximity,
   };
 })();

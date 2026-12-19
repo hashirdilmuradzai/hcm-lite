@@ -8,6 +8,16 @@ The application provides separate experiences for administrators and employees. 
 
 🚀 **[Open HCM Lite – Live Application](https://ubiquitous-travesseiro-af9c7b.netlify.app/)**
 
+## Walkthrough Video
+
+🎥 **[Watch HCM Lite – Complete Project Demo](http://www.youtube.com/watch?v=SlPScllBBss)**
+
+[![HCM Lite – Complete Project Demo](https://img.youtube.com/vi/SlPScllBBss/hqdefault.jpg)](http://www.youtube.com/watch?v=SlPScllBBss)
+
+A ~9.5-minute walkthrough covering the live application, admin and employee workflows, attendance tracking, leave management, payroll and payslips, camera/GPS checks, analytics, and the Smart HR Helper.
+
+## What Does HCM Lite Do?
+
 ## What Does HCM Lite Do?
 
 HCM Lite digitizes common HR tasks that are often handled manually through spreadsheets or paper records.
@@ -198,20 +208,20 @@ The helper is rule-based; it is not an external AI chatbot. Employee-facing quer
 
 ## Technology Stack
 
-| Technology / API | Usage |
-|---|---|
-| HTML5 | Page structure and application screens |
-| CSS3 | Layout, styling, responsive design, and themes |
-| Vanilla JavaScript (ES6+) | Application logic and interactions |
-| Browser LocalStorage | Local data persistence |
-| Chart.js | Dashboard charts and data visualization |
-| Web Crypto API | SHA-256 password hashing |
-| MediaDevices API | Camera access |
-| Canvas API | Camera image analysis fallback |
-| Geolocation API | Device location retrieval |
-| Haversine formula | Distance calculation for office geofencing |
-| Blob and browser download APIs | CSV and JSON file exports |
-| Browser Print API | Printable payslips and reports |
+| Technology / API               | Usage                                          |
+| ------------------------------ | ---------------------------------------------- |
+| HTML5                          | Page structure and application screens         |
+| CSS3                           | Layout, styling, responsive design, and themes |
+| Vanilla JavaScript (ES6+)      | Application logic and interactions             |
+| Browser LocalStorage           | Local data persistence                         |
+| Chart.js                       | Dashboard charts and data visualization        |
+| Web Crypto API                 | SHA-256 password hashing                       |
+| MediaDevices API               | Camera access                                  |
+| Canvas API                     | Camera image analysis fallback                 |
+| Geolocation API                | Device location retrieval                      |
+| Haversine formula              | Distance calculation for office geofencing     |
+| Blob and browser download APIs | CSV and JSON file exports                      |
+| Browser Print API              | Printable payslips and reports                 |
 
 The application is built without a frontend framework or CSS framework.
 

@@ -10,35 +10,40 @@
 const Auth = (() => {
   // Hash password using Web Crypto API (SHA-256) with fallback
   async function hashPassword(plainText) {
-    if (!plainText) return '';
+    if (!plainText) return "";
     try {
       if (window.crypto && window.crypto.subtle) {
         const msgUint8 = new TextEncoder().encode(plainText);
-        const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgUint8);
+        const hashBuffer = await window.crypto.subtle.digest(
+          "SHA-256",
+          msgUint8,
+        );
         const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
       }
     } catch (e) {
-      console.warn('[Auth] Web Crypto unavailable, using fallback hash');
+      console.warn("[Auth] Web Crypto unavailable, using fallback hash");
     }
     // Simple deterministic fallback for offline/insecure local development
     let hash = 0;
     for (let i = 0; i < plainText.length; i++) {
       const char = plainText.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash |= 0;
     }
-    return 'fb_' + Math.abs(hash).toString(16);
+    return "fb_" + Math.abs(hash).toString(16);
   }
 
   // Get current path helper (detect whether we are inside /pages/ or at root)
   function isPagesDir() {
-    return window.location.pathname.includes('/pages/');
+    return window.location.pathname.includes("/pages/");
   }
 
   function getRootPath(target) {
     if (isPagesDir()) {
-      return target.startsWith('pages/') ? target.replace('pages/', '') : `../${target}`;
+      return target.startsWith("pages/")
+        ? target.replace("pages/", "")
+        : `../${target}`;
     }
     return target;
   }
@@ -56,40 +61,53 @@ const Auth = (() => {
       adminName,
       adminEmail,
       adminPassword,
-      startTime = '09:00',
+      startTime = "09:00",
       graceMinutes = 15,
       workingDays = [1, 2, 3, 4, 5],
-      leaveQuota = 18
+      leaveQuota = 18,
     } = formData;
 
     // Validate
-    if (!companyName || !companyName.trim()) throw new Error('Company name is required');
-    if (!adminName || !adminName.trim()) throw new Error('Admin full name is required');
-    if (!adminEmail || !adminEmail.includes('@')) throw new Error('Valid admin email is required');
-    if (!adminPassword || adminPassword.length < 6) throw new Error('Password must be at least 6 characters');
+    if (!companyName || !companyName.trim())
+      throw new Error("Company name is required");
+    if (!adminName || !adminName.trim())
+      throw new Error("Admin full name is required");
+    if (!adminEmail || !adminEmail.includes("@"))
+      throw new Error("Valid admin email is required");
+    if (!adminPassword || adminPassword.length < 6)
+      throw new Error("Password must be at least 6 characters");
 
     // Ensure Admin email is unique globally across all workspaces
     const cleanEmail = adminEmail.trim().toLowerCase();
     const existingGlobal = Storage.getUserByEmailGlobal(cleanEmail);
     if (existingGlobal) {
-      throw new Error('An account with this email address already exists. Please sign in or use a different email.');
+      throw new Error(
+        "An account with this email address already exists. Please sign in or use a different email.",
+      );
     }
 
     // Auto-generate company code internally if not provided
-    let code = companyCode ? companyCode.trim().toUpperCase() : '';
+    let code = companyCode ? companyCode.trim().toUpperCase() : "";
     if (!code) {
-      const baseSlug = companyName.trim().replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8) || 'CORP';
+      const baseSlug =
+        companyName
+          .trim()
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .toUpperCase()
+          .slice(0, 8) || "CORP";
       code = baseSlug;
       const companies = Storage.getCompanies();
       let counter = 1;
-      while (companies.some(c => (c.code || '').toUpperCase() === code)) {
+      while (companies.some((c) => (c.code || "").toUpperCase() === code)) {
         code = `${baseSlug}${counter}`;
         counter++;
       }
     } else {
       const existingByCode = Storage.getCompanyByCode(code);
       if (existingByCode) {
-        throw new Error(`A company workspace with code "${code}" already exists. Please choose a different workspace code.`);
+        throw new Error(
+          `A company workspace with code "${code}" already exists. Please choose a different workspace code.`,
+        );
       }
     }
 
@@ -97,15 +115,23 @@ const Auth = (() => {
     const newCompany = Storage.createCompanyWorkspace({
       name: companyName.trim(),
       code,
-      startTime: startTime || '09:00',
-      graceMinutes: (graceMinutes !== undefined && graceMinutes !== null && graceMinutes !== '' && !isNaN(Number(graceMinutes))) ? Math.max(0, parseInt(graceMinutes, 10)) : 15,
-      workingDays: Array.isArray(workingDays) ? workingDays.map(Number) : [1, 2, 3, 4, 5],
+      startTime: startTime || "09:00",
+      graceMinutes:
+        graceMinutes !== undefined &&
+        graceMinutes !== null &&
+        graceMinutes !== "" &&
+        !isNaN(Number(graceMinutes))
+          ? Math.max(0, parseInt(graceMinutes, 10))
+          : 15,
+      workingDays: Array.isArray(workingDays)
+        ? workingDays.map(Number)
+        : [1, 2, 3, 4, 5],
       leaveQuota: parseInt(leaveQuota, 10) || 18,
       officeLat: null,
       officeLng: null,
       officeRadius: 150,
       cameraVerification: false,
-      gpsVerification: false
+      gpsVerification: false,
     });
 
     // Create Admin User inside the new company's users collection
@@ -115,13 +141,13 @@ const Auth = (() => {
       name: adminName.trim(),
       email: cleanEmail,
       passwordHash,
-      role: 'admin',
-      department: 'Management',
-      designation: 'System Administrator',
+      role: "admin",
+      department: "Management",
+      designation: "System Administrator",
       salary: 0,
       joiningDate: Storage.getLocalDateString(),
-      status: 'active',
-      phone: ''
+      status: "active",
+      phone: "",
     };
     Storage.saveUser(adminUser, newCompany.id);
 
@@ -129,7 +155,13 @@ const Auth = (() => {
     Storage.clearSession();
     Storage.setActiveCompanyId(newCompany.id);
 
-    Storage.logActivity('Company Workspace Created', `Workspace created for ${newCompany.name} (${newCompany.code}) by ${adminUser.name}`, 'admin', adminUser.name, newCompany.id);
+    Storage.logActivity(
+      "Company Workspace Created",
+      `Workspace created for ${newCompany.name} (${newCompany.code}) by ${adminUser.name}`,
+      "admin",
+      adminUser.name,
+      newCompany.id,
+    );
 
     return { company: newCompany, adminUser };
   }
@@ -137,10 +169,10 @@ const Auth = (() => {
   // Automatic Workspace Resolution Login
   // Credentials (email + password) automatically resolve company, user, and role.
   async function login(arg1, arg2) {
-    let email = '';
-    let password = '';
+    let email = "";
+    let password = "";
 
-    if (typeof arg1 === 'object' && arg1 !== null) {
+    if (typeof arg1 === "object" && arg1 !== null) {
       email = arg1.email;
       password = arg1.password;
     } else {
@@ -149,7 +181,7 @@ const Auth = (() => {
     }
 
     if (!email || !email.trim() || !password) {
-      throw new Error('Please enter both email and password.');
+      throw new Error("Please enter both email and password.");
     }
 
     const cleanEmail = email.trim().toLowerCase();
@@ -157,28 +189,34 @@ const Auth = (() => {
     // 1. Search candidate accounts across all locally registered companies
     const candidateAccounts = Storage.findAccountByEmail(cleanEmail);
     if (!candidateAccounts || candidateAccounts.length === 0) {
-      throw new Error('Invalid email or password.');
+      throw new Error("Invalid email or password.");
     }
 
     // 2. Hash password and match against candidate accounts
     const inputHash = await hashPassword(password);
-    const validMatches = candidateAccounts.filter(acc => acc.user.passwordHash === inputHash);
+    const validMatches = candidateAccounts.filter(
+      (acc) => acc.user.passwordHash === inputHash,
+    );
 
     if (validMatches.length === 0) {
-      throw new Error('Invalid email or password.');
+      throw new Error("Invalid email or password.");
     }
 
     // 3. Ambiguity / Conflict detection for legacy records
     if (validMatches.length > 1) {
-      throw new Error('Account conflict detected: Multiple workspaces share this email and password. Please contact support.');
+      throw new Error(
+        "Account conflict detected: Multiple workspaces share this email and password. Please contact support.",
+      );
     }
 
     const match = validMatches[0];
     const user = match.user;
     const targetCompanyId = match.company.id;
 
-    if (user.status && user.status === 'inactive') {
-      throw new Error('This account has been deactivated. Contact your administrator.');
+    if (user.status && user.status === "inactive") {
+      throw new Error(
+        "This account has been deactivated. Contact your administrator.",
+      );
     }
 
     // 4. Set Active Session with resolved companyId and userId
@@ -188,12 +226,18 @@ const Auth = (() => {
       role: user.role,
       name: user.name,
       email: user.email,
-      loginTime: new Date().toISOString()
+      loginTime: new Date().toISOString(),
     };
     Storage.setSession(sessionData);
     Storage.setActiveCompanyId(targetCompanyId);
 
-    Storage.logActivity('User Signed In', `${user.name} signed in successfully`, user.role, user.name, targetCompanyId);
+    Storage.logActivity(
+      "User Signed In",
+      `${user.name} signed in successfully`,
+      user.role,
+      user.name,
+      targetCompanyId,
+    );
 
     return user;
   }
@@ -201,17 +245,23 @@ const Auth = (() => {
   // Switch Company: clears active session and returns to login with company selector
   function switchCompany() {
     Storage.clearSession();
-    window.location.replace(isPagesDir() ? '../index.html' : 'index.html');
+    window.location.replace(isPagesDir() ? "../index.html" : "index.html");
   }
 
   // Logout: clears session and redirects immediately to login
   function logout() {
     const session = Storage.getSession();
     if (session) {
-      Storage.logActivity('Logout', `User ${session.name} logged out`, session.role, session.name, session.companyId);
+      Storage.logActivity(
+        "Logout",
+        `User ${session.name} logged out`,
+        session.role,
+        session.name,
+        session.companyId,
+      );
     }
     Storage.clearSession();
-    window.location.replace(isPagesDir() ? '../index.html' : 'index.html');
+    window.location.replace(isPagesDir() ? "../index.html" : "index.html");
   }
 
   // Page Navigation Guard (Validates both companyId and userId)
@@ -220,21 +270,25 @@ const Auth = (() => {
 
     if (!session || !session.userId || !session.companyId) {
       // Not logged in -> redirect to login
-      window.location.replace(isPagesDir() ? '../index.html' : 'index.html');
+      window.location.replace(isPagesDir() ? "../index.html" : "index.html");
       return null;
     }
 
     const user = Storage.getUserById(session.userId, session.companyId);
-    if (!user || user.status === 'inactive') {
+    if (!user || user.status === "inactive") {
       Storage.clearSession();
-      window.location.replace(isPagesDir() ? '../index.html' : 'index.html');
+      window.location.replace(isPagesDir() ? "../index.html" : "index.html");
       return null;
     }
 
     // If page requires Admin, but logged-in user is Employee
-    if (allowedRole === 'admin' && user.role !== 'admin') {
-      console.warn('[Auth] Access restricted: Employees cannot access Admin pages.');
-      window.location.replace(isPagesDir() ? 'employee.html' : 'pages/employee.html');
+    if (allowedRole === "admin" && user.role !== "admin") {
+      console.warn(
+        "[Auth] Access restricted: Employees cannot access Admin pages.",
+      );
+      window.location.replace(
+        isPagesDir() ? "employee.html" : "pages/employee.html",
+      );
       return null;
     }
 
@@ -242,12 +296,15 @@ const Auth = (() => {
   }
 
   // Attach bfcache page restore guard so back button never exposes protected pages
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('pageshow', (event) => {
+  if (
+    typeof window !== "undefined" &&
+    typeof window.addEventListener === "function"
+  ) {
+    window.addEventListener("pageshow", (event) => {
       if (isPagesDir()) {
         const session = Storage.getSession();
         if (!session || !session.userId || !session.companyId) {
-          window.location.replace('../index.html');
+          window.location.replace("../index.html");
         }
       }
     });
@@ -256,23 +313,29 @@ const Auth = (() => {
   // Change Password for current user
   async function changePassword(oldPassword, newPassword) {
     const session = Storage.getSession();
-    if (!session || !session.companyId) throw new Error('No active session.');
+    if (!session || !session.companyId) throw new Error("No active session.");
 
     const user = Storage.getUserById(session.userId, session.companyId);
-    if (!user) throw new Error('User not found.');
+    if (!user) throw new Error("User not found.");
 
     const oldHash = await hashPassword(oldPassword);
     if (user.passwordHash !== oldHash) {
-      throw new Error('Current password is incorrect.');
+      throw new Error("Current password is incorrect.");
     }
 
     if (!newPassword || newPassword.length < 6) {
-      throw new Error('New password must be at least 6 characters.');
+      throw new Error("New password must be at least 6 characters.");
     }
 
     user.passwordHash = await hashPassword(newPassword);
     Storage.saveUser(user, session.companyId);
-    Storage.logActivity('Password Changed', `User ${user.name} updated their password`, user.role, user.name, session.companyId);
+    Storage.logActivity(
+      "Password Changed",
+      `User ${user.name} updated their password`,
+      user.role,
+      user.name,
+      session.companyId,
+    );
     return true;
   }
 
@@ -281,12 +344,19 @@ const Auth = (() => {
     const session = Storage.getSession();
     const companyId = session ? session.companyId : null;
     const user = Storage.getUserById(employeeId, companyId);
-    if (!user) throw new Error('Employee not found.');
-    if (!newPassword || newPassword.length < 6) throw new Error('Password must be at least 6 characters.');
+    if (!user) throw new Error("Employee not found.");
+    if (!newPassword || newPassword.length < 6)
+      throw new Error("Password must be at least 6 characters.");
 
     user.passwordHash = await hashPassword(newPassword);
     Storage.saveUser(user, companyId);
-    Storage.logActivity('Password Reset', `Admin reset password for ${user.name} (${user.id})`, 'admin', '', companyId);
+    Storage.logActivity(
+      "Password Reset",
+      `Admin reset password for ${user.name} (${user.id})`,
+      "admin",
+      "",
+      companyId,
+    );
     return true;
   }
 
@@ -300,6 +370,6 @@ const Auth = (() => {
     requireAuth,
     changePassword,
     resetEmployeePassword,
-    isPagesDir
+    isPagesDir,
   };
 })();

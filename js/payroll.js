@@ -12,24 +12,28 @@
 
 const Payroll = (() => {
   // Format currency with commas
-  function formatCurrency(amount, currency = 'PKR') {
+  function formatCurrency(amount, currency = "PKR") {
     if (isNaN(amount)) return `${currency} 0.00`;
-    return `${currency} ${Number(amount).toLocaleString('en-US', {
+    return `${currency} ${Number(amount).toLocaleString("en-US", {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     })}`;
   }
 
   // Calculate monthly payslip for an employee for specified year and month
   function calculateMonthlyPayslip(employeeId, year, month) {
     const employee = Storage.getUserById(employeeId);
-    if (!employee) throw new Error('Employee not found');
+    if (!employee) throw new Error("Employee not found");
 
     const monthlySalary = parseFloat(employee.salary) || 0;
-    const attendanceStats = Attendance.getEmployeeMonthlyAttendance(employeeId, year, month);
+    const attendanceStats = Attendance.getEmployeeMonthlyAttendance(
+      employeeId,
+      year,
+      month,
+    );
 
     if (!attendanceStats) {
-      throw new Error('Unable to compute attendance statistics for employee.');
+      throw new Error("Unable to compute attendance statistics for employee.");
     }
 
     const {
@@ -39,12 +43,13 @@ const Payroll = (() => {
       halfDays,
       absentDays,
       approvedLeaveDays,
-      totalWorkedHours
+      totalWorkedHours,
     } = attendanceStats;
 
     // Per-day salary formula
     // If working days in month is 0, avoid division by zero
-    const perDaySalary = workingDaysInMonth > 0 ? (monthlySalary / workingDaysInMonth) : 0;
+    const perDaySalary =
+      workingDaysInMonth > 0 ? monthlySalary / workingDaysInMonth : 0;
 
     // Absence and half-day deductions
     const absentDeduction = perDaySalary * absentDays;
@@ -56,15 +61,15 @@ const Payroll = (() => {
 
     // Get month name
     const monthDate = new Date(year, month - 1, 1);
-    const monthName = monthDate.toLocaleString('default', { month: 'long' });
+    const monthName = monthDate.toLocaleString("default", { month: "long" });
 
     return {
       employeeId: employee.id,
       employeeName: employee.name,
       employeeEmail: employee.email,
-      department: employee.department || 'General',
-      designation: employee.designation || 'Staff',
-      joiningDate: employee.joiningDate || 'N/A',
+      department: employee.department || "General",
+      designation: employee.designation || "Staff",
+      joiningDate: employee.joiningDate || "N/A",
       year,
       month,
       monthName,
@@ -80,18 +85,20 @@ const Payroll = (() => {
       absentDeduction: Math.round(absentDeduction * 100) / 100,
       halfDayDeduction: Math.round(halfDayDeduction * 100) / 100,
       totalDeductions: Math.round(totalDeductions * 100) / 100,
-      netSalary: Math.round(netSalary * 100) / 100
+      netSalary: Math.round(netSalary * 100) / 100,
     };
   }
 
   // Calculate total monthly payroll for all employees (used by Admin Smart Helper and dashboard)
   function calculateTotalMonthlyPayroll(year, month) {
-    const employees = Storage.getUsers().filter(u => u.role === 'employee' && u.status !== 'inactive');
+    const employees = Storage.getUsers().filter(
+      (u) => u.role === "employee" && u.status !== "inactive",
+    );
     let totalGross = 0;
     let totalDeductions = 0;
     let totalNet = 0;
 
-    employees.forEach(emp => {
+    employees.forEach((emp) => {
       try {
         const slip = calculateMonthlyPayslip(emp.id, year, month);
         totalGross += slip.monthlySalary;
@@ -108,13 +115,13 @@ const Payroll = (() => {
       month,
       totalGross: Math.round(totalGross * 100) / 100,
       totalDeductions: Math.round(totalDeductions * 100) / 100,
-      totalNet: Math.round(totalNet * 100) / 100
+      totalNet: Math.round(totalNet * 100) / 100,
     };
   }
 
   return {
     formatCurrency,
     calculateMonthlyPayslip,
-    calculateTotalMonthlyPayroll
+    calculateTotalMonthlyPayroll,
   };
 })();

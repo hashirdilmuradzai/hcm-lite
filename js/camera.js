@@ -18,29 +18,41 @@ const CameraVerification = (() => {
   // Start video stream on video element
   async function startCamera(videoElement) {
     if (!isCameraSupported()) {
-      throw new Error('Camera access is not supported by your browser or environment.');
+      throw new Error(
+        "Camera access is not supported by your browser or environment.",
+      );
     }
 
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: 'user',
+          facingMode: "user",
           width: { ideal: 640 },
-          height: { ideal: 480 }
+          height: { ideal: 480 },
         },
-        audio: false
+        audio: false,
       });
 
       videoElement.srcObject = mediaStream;
       await videoElement.play();
       return true;
     } catch (err) {
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        throw new Error('Camera permission was denied. Please allow camera access in your browser to verify attendance.');
-      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-        throw new Error('No camera found on your device.');
+      if (
+        err.name === "NotAllowedError" ||
+        err.name === "PermissionDeniedError"
+      ) {
+        throw new Error(
+          "Camera permission was denied. Please allow camera access in your browser to verify attendance.",
+        );
+      } else if (
+        err.name === "NotFoundError" ||
+        err.name === "DevicesNotFoundError"
+      ) {
+        throw new Error("No camera found on your device.");
       } else {
-        throw new Error(`Camera error: ${err.message || 'Unable to access webcam.'}`);
+        throw new Error(
+          `Camera error: ${err.message || "Unable to access webcam."}`,
+        );
       }
     }
   }
@@ -52,7 +64,7 @@ const CameraVerification = (() => {
       detectionInterval = null;
     }
     if (mediaStream) {
-      mediaStream.getTracks().forEach(track => {
+      mediaStream.getTracks().forEach((track) => {
         track.stop();
       });
       mediaStream = null;
@@ -66,20 +78,23 @@ const CameraVerification = (() => {
   // Uses window.FaceDetector (Shape Detection API) if available;
   // Fallbacks to real-time image brightness/skin-tone/variance analysis in oval bounding region
   function startFaceDetection(videoElement, onStatusUpdate) {
-    const hasNativeFaceDetector = ('FaceDetector' in window);
+    const hasNativeFaceDetector = "FaceDetector" in window;
     let detector = null;
 
     if (hasNativeFaceDetector) {
       try {
-        detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+        detector = new window.FaceDetector({
+          fastMode: true,
+          maxDetectedFaces: 1,
+        });
       } catch (e) {
         detector = null;
       }
     }
 
     // Canvas for frame extraction & luminance/pixel analysis
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
     let consecutiveDetections = 0;
 
@@ -92,12 +107,18 @@ const CameraVerification = (() => {
           if (faces && faces.length > 0) {
             consecutiveDetections++;
             if (consecutiveDetections >= 2) {
-              onStatusUpdate({ detected: true, message: 'Face Detected & Positioned' });
+              onStatusUpdate({
+                detected: true,
+                message: "Face Detected & Positioned",
+              });
               return;
             }
           } else {
             consecutiveDetections = 0;
-            onStatusUpdate({ detected: false, message: 'Align your face inside the guide' });
+            onStatusUpdate({
+              detected: false,
+              message: "Align your face inside the guide",
+            });
             return;
           }
         } catch (e) {
@@ -106,13 +127,20 @@ const CameraVerification = (() => {
       }
 
       // If faceapi is loaded from CDN and available
-      if (window.faceapi && typeof window.faceapi.detectSingleFace === 'function') {
+      if (
+        window.faceapi &&
+        typeof window.faceapi.detectSingleFace === "function"
+      ) {
         try {
-          const faceResult = await window.faceapi.detectSingleFace(videoElement);
+          const faceResult =
+            await window.faceapi.detectSingleFace(videoElement);
           if (faceResult) {
             consecutiveDetections++;
             if (consecutiveDetections >= 2) {
-              onStatusUpdate({ detected: true, message: 'Face Detected & Positioned' });
+              onStatusUpdate({
+                detected: true,
+                message: "Face Detected & Positioned",
+              });
               return;
             }
           }
@@ -131,7 +159,12 @@ const CameraVerification = (() => {
       const centerY = Math.floor(canvas.height / 2);
       const sampleWidth = 50;
       const sampleHeight = 60;
-      const imgData = ctx.getImageData(centerX - sampleWidth/2, centerY - sampleHeight/2, sampleWidth, sampleHeight);
+      const imgData = ctx.getImageData(
+        centerX - sampleWidth / 2,
+        centerY - sampleHeight / 2,
+        sampleWidth,
+        sampleHeight,
+      );
       const data = imgData.data;
 
       let skinTonePixels = 0;
@@ -139,12 +172,20 @@ const CameraVerification = (() => {
 
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i];
-        const g = data[i+1];
-        const b = data[i+2];
+        const g = data[i + 1];
+        const b = data[i + 2];
 
         // Standard human skin tone detection rule in RGB/YCbCr color space:
         // R > G, R > B, |R - G| > 15, luminance between 40 and 245
-        if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 12 && (r + g + b) > 130) {
+        if (
+          r > 60 &&
+          g > 40 &&
+          b > 20 &&
+          r > g &&
+          r > b &&
+          Math.abs(r - g) > 12 &&
+          r + g + b > 130
+        ) {
           skinTonePixels++;
         }
       }
@@ -155,11 +196,14 @@ const CameraVerification = (() => {
       if (skinRatio >= 0.25) {
         consecutiveDetections++;
         if (consecutiveDetections >= 2) {
-          onStatusUpdate({ detected: true, message: 'Face Detected' });
+          onStatusUpdate({ detected: true, message: "Face Detected" });
         }
       } else {
         consecutiveDetections = 0;
-        onStatusUpdate({ detected: false, message: 'Position your face in the oval guide' });
+        onStatusUpdate({
+          detected: false,
+          message: "Position your face in the oval guide",
+        });
       }
     }, 400);
   }
@@ -168,6 +212,6 @@ const CameraVerification = (() => {
     isCameraSupported,
     startCamera,
     stopCamera,
-    startFaceDetection
+    startFaceDetection,
   };
 })();

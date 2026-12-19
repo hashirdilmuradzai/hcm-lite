@@ -13,42 +13,44 @@ const Reports = (() => {
 
     // Filter by date range
     if (fromDate) {
-      records = records.filter(r => r.date >= fromDate);
+      records = records.filter((r) => r.date >= fromDate);
     }
     if (toDate) {
-      records = records.filter(r => r.date <= toDate);
+      records = records.filter((r) => r.date <= toDate);
     }
 
     // Filter by employee
     if (employeeId) {
-      records = records.filter(r => String(r.employeeId) === String(employeeId));
+      records = records.filter(
+        (r) => String(r.employeeId) === String(employeeId),
+      );
     }
 
     // Filter by status
     if (status) {
-      records = records.filter(r => r.status === status);
+      records = records.filter((r) => r.status === status);
     }
 
     // Join with employee details
     const rows = [];
     // CSV Header
     rows.push([
-      'Employee ID',
-      'Employee Name',
-      'Department',
-      'Date',
-      'Check In',
-      'Check Out',
-      'Worked Hours',
-      'Status',
-      'Is Late',
-      'Verification Method'
+      "Employee ID",
+      "Employee Name",
+      "Department",
+      "Date",
+      "Check In",
+      "Check Out",
+      "Worked Hours",
+      "Status",
+      "Is Late",
+      "Verification Method",
     ]);
 
-    records.forEach(r => {
+    records.forEach((r) => {
       const emp = Storage.getUserById(r.employeeId);
-      const empDept = emp ? (emp.department || 'General') : 'N/A';
-      const empName = emp ? emp.name : 'Unknown';
+      const empDept = emp ? emp.department || "General" : "N/A";
+      const empName = emp ? emp.name : "Unknown";
 
       // Department filter
       if (department && empDept !== department) {
@@ -60,38 +62,44 @@ const Reports = (() => {
         empName,
         empDept,
         r.date,
-        r.checkIn || '',
-        r.checkOut || '',
-        r.workHours !== null && r.workHours !== undefined ? r.workHours : '',
-        r.status || 'Present',
-        r.isLate ? 'Yes' : 'No',
-        r.verificationMethod || 'standard'
+        r.checkIn || "",
+        r.checkOut || "",
+        r.workHours !== null && r.workHours !== undefined ? r.workHours : "",
+        r.status || "Present",
+        r.isLate ? "Yes" : "No",
+        r.verificationMethod || "standard",
       ]);
     });
 
     if (rows.length <= 1) {
-      throw new Error('No records found matching the selected export filters.');
+      throw new Error("No records found matching the selected export filters.");
     }
 
     // Convert array of rows to CSV string with standard quoting
-    const csvContent = rows.map(row => {
-      return row.map(val => {
-        const str = String(val);
-        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-      }).join(',');
-    }).join('\r\n');
+    const csvContent = rows
+      .map((row) => {
+        return row
+          .map((val) => {
+            const str = String(val);
+            if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+              return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+          })
+          .join(",");
+      })
+      .join("\r\n");
 
     // Trigger download using Blob
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(["\ufeff" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const filename = `attendance_export_${fromDate || 'all'}_to_${toDate || 'all'}.csv`;
+    const link = document.createElement("a");
+    const filename = `attendance_export_${fromDate || "all"}_to_${toDate || "all"}.csv`;
 
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -102,10 +110,12 @@ const Reports = (() => {
 
   // Generate and display printable monthly attendance report modal
   function showPrintableMonthlyReport(year, month) {
-    const company = Storage.getCompany() || { name: 'HCM Lite' };
-    const employees = Storage.getUsers().filter(u => u.role === 'employee' && u.status !== 'inactive');
+    const company = Storage.getCompany() || { name: "HCM Lite" };
+    const employees = Storage.getUsers().filter(
+      (u) => u.role === "employee" && u.status !== "inactive",
+    );
     const monthDate = new Date(year, month - 1, 1);
-    const monthName = monthDate.toLocaleString('default', { month: 'long' });
+    const monthName = monthDate.toLocaleString("default", { month: "long" });
 
     // Aggregate statistics across all employees
     let totalPresent = 0;
@@ -117,8 +127,12 @@ const Reports = (() => {
 
     const employeeRows = [];
 
-    employees.forEach(emp => {
-      const stats = Attendance.getEmployeeMonthlyAttendance(emp.id, year, month);
+    employees.forEach((emp) => {
+      const stats = Attendance.getEmployeeMonthlyAttendance(
+        emp.id,
+        year,
+        month,
+      );
       if (stats) {
         workingDaysInMonth = stats.workingDaysInMonth;
         totalPresent += stats.presentDays;
@@ -130,22 +144,22 @@ const Reports = (() => {
         employeeRows.push({
           id: emp.id,
           name: emp.name,
-          department: emp.department || 'General',
+          department: emp.department || "General",
           present: stats.presentDays,
           late: stats.lateDays,
           halfDays: stats.halfDays,
           absent: stats.absentDays,
           leave: stats.approvedLeaveDays,
-          hours: stats.totalWorkedHours
+          hours: stats.totalWorkedHours,
         });
       }
     });
 
-    let reportModal = document.getElementById('monthly-report-modal');
+    let reportModal = document.getElementById("monthly-report-modal");
     if (!reportModal) {
-      reportModal = document.createElement('div');
-      reportModal.id = 'monthly-report-modal';
-      reportModal.className = 'modal-backdrop';
+      reportModal = document.createElement("div");
+      reportModal.id = "monthly-report-modal";
+      reportModal.className = "modal-backdrop";
       document.body.appendChild(reportModal);
     }
 
@@ -216,9 +230,14 @@ const Reports = (() => {
                 </tr>
               </thead>
               <tbody>
-                ${employeeRows.length === 0 ? `
+                ${
+                  employeeRows.length === 0
+                    ? `
                   <tr><td colspan="8" style="text-align: center; padding: 20px;">No employee records found.</td></tr>
-                ` : employeeRows.map(r => `
+                `
+                    : employeeRows
+                        .map(
+                          (r) => `
                   <tr>
                     <td>
                       <strong>${UI.escapeHTML(r.name)}</strong>
@@ -226,13 +245,16 @@ const Reports = (() => {
                     </td>
                     <td>${UI.escapeHTML(r.department)}</td>
                     <td><span class="badge badge-success">${r.present}</span></td>
-                    <td><span class="badge ${r.late > 0 ? 'badge-warning' : 'badge-muted'}">${r.late}</span></td>
-                    <td><span class="badge ${r.halfDays > 0 ? 'badge-warning' : 'badge-muted'}">${r.halfDays}</span></td>
-                    <td><span class="badge ${r.leave > 0 ? 'badge-purple' : 'badge-muted'}">${r.leave}</span></td>
-                    <td><span class="badge ${r.absent > 0 ? 'badge-error' : 'badge-muted'}">${r.absent}</span></td>
+                    <td><span class="badge ${r.late > 0 ? "badge-warning" : "badge-muted"}">${r.late}</span></td>
+                    <td><span class="badge ${r.halfDays > 0 ? "badge-warning" : "badge-muted"}">${r.halfDays}</span></td>
+                    <td><span class="badge ${r.leave > 0 ? "badge-purple" : "badge-muted"}">${r.leave}</span></td>
+                    <td><span class="badge ${r.absent > 0 ? "badge-error" : "badge-muted"}">${r.absent}</span></td>
                     <td><strong>${r.hours}h</strong></td>
                   </tr>
-                `).join('')}
+                `,
+                        )
+                        .join("")
+                }
               </tbody>
             </table>
           </div>
@@ -250,11 +272,13 @@ const Reports = (() => {
       </div>
     `;
 
-    const closeBtn = reportModal.querySelector('#close-report-modal');
-    const closeBtn2 = reportModal.querySelector('#btn-close-report');
-    const printBtn = reportModal.querySelector('#btn-print-report');
+    const closeBtn = reportModal.querySelector("#close-report-modal");
+    const closeBtn2 = reportModal.querySelector("#btn-close-report");
+    const printBtn = reportModal.querySelector("#btn-print-report");
 
-    const closeModal = () => { reportModal.classList.remove('active'); };
+    const closeModal = () => {
+      reportModal.classList.remove("active");
+    };
     closeBtn.onclick = closeModal;
     closeBtn2.onclick = closeModal;
 
@@ -262,11 +286,11 @@ const Reports = (() => {
       window.print();
     };
 
-    reportModal.classList.add('active');
+    reportModal.classList.add("active");
   }
 
   return {
     exportAttendanceToCSV,
-    showPrintableMonthlyReport
+    showPrintableMonthlyReport,
   };
 })();
